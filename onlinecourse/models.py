@@ -95,12 +95,15 @@ class Enrollment(models.Model):
 
 # Question model
 class Question(models.Model):
+    # Foreign key to course (Many-To-One)
     course = models.ForeignKey(Course, on_delete=models.CASCADE)
-    content = models.CharField(max_length=200)
+    # Question text
+    question_text = models.CharField(max_length=200)
+    # Question grade
     grade = models.IntegerField(default=50)
 
     def __str__(self):
-        return "Question: " + self.content
+        return "Question: " + self.question_text
 
     # method to calculate if the learner gets the score of the question
     def is_get_score(self, selected_ids):
@@ -114,12 +117,23 @@ class Question(models.Model):
 
 # Choice model
 class Choice(models.Model):
+    # Foreign key to question (Many-To-One)
     question = models.ForeignKey(Question, on_delete=models.CASCADE)
-    content = models.CharField(max_length=200)
+    # Choice text
+    choice_text = models.CharField(max_length=200)
+    # Indicates if this choice is correct
     is_correct = models.BooleanField(default=False)
+
+    def __str__(self):
+        return "Choice: " + self.choice_text
 
 
 # Submission model
+# One enrollment could have multiple submissions
+# One submission could have multiple choices
 class Submission(models.Model):
     enrollment = models.ForeignKey(Enrollment, on_delete=models.CASCADE)
     choices = models.ManyToManyField(Choice)
+
+    def __str__(self):
+        return "Submission " + str(self.id) + " for enrollment " + str(self.enrollment.id)
